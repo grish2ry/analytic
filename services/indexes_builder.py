@@ -66,12 +66,6 @@ class index_builder:
             else:
                 self.count_by_percent[percent] += 1
 
-            if index % 100 == 0 or index == total:
-                print(
-                    f"Built percents: {index}/{total}, "
-                    f"unique values: {len(self.count_by_percent)}"
-                )
-
     def get_top_500(self):
         companies_with_income = [comp for comp in self.companies if comp.income is not None]
         top_companies = sorted(

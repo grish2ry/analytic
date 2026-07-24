@@ -64,7 +64,6 @@ class company_api:
             timeout=self.config.timeout,
         )
         if response.status_code != 200:
-            print(f"Search error for INN {inn}: HTTP {response.status_code}")
             return None
 
         data = response.json()
@@ -88,12 +87,10 @@ class company_api:
             timeout=self.config.timeout,
         )
         if response.status_code != 200:
-            print(f"BFO error for id={company_id}: HTTP {response.status_code}")
             return None
 
         data = response.json()
         if not data:
-            print(f"No BFO for id={company_id}")
             return None
 
         report2025 = self._find_report_by_period(data, "2025")
@@ -124,12 +121,10 @@ class company_api:
             timeout=self.config.timeout,
         )
         if response.status_code != 200:
-            print(f"BFO error for id={company_id}: HTTP {response.status_code}")
             return None
 
         data = response.json()
         if not data:
-            print(f"No BFO for id={company_id}")
             return None
 
         report2025 = self._find_report_by_period(data, "2025")
@@ -154,14 +149,13 @@ class company_api:
     def _get_data_from_report(self, report, company_id, code):
         type_corrections = report.get("typeCorrections", [])
         if not type_corrections:
-            print(f"No typeCorrections for id={company_id}, period={report.get('period')}")
             return None
 
         correction = type_corrections[0].get("correction", {})
         financial_result = correction.get("financialResult", {})
         res = financial_result.get(code)
         if res is None:
-            print(f"No res for id={company_id}, period={report.get('period')}")
+            print(f"No res for id={company_id}, period={report.get('period')}, code = {code}")
             return None
 
         return res
@@ -179,14 +173,12 @@ class company_api:
             timeout=self.config.timeout,
         )
         if response.status_code != 200:
-            print(f"Location search error for INN {inn}: HTTP {response.status_code}")
             self.config.location_cache[inn] = None
             return None
 
         data = response.json()
         content = data.get("content", [])
         if not content:
-            print(f"No location content for INN {inn}")
             self.config.location_cache[inn] = None
             return None
 
@@ -210,7 +202,6 @@ class company_api:
             location = self.geocode(full_address, timeout=10)
             self.config.location_cache[inn] = location
             return location
-        except Exception as error:
-            print(f"Geocode error for INN {inn}: {error}")
+        except Exception:
             self.config.location_cache[inn] = None
             return None
